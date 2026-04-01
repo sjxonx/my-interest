@@ -1,0 +1,1064 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>로봇이 인간을 초월하는 세상 — 발표자료</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@300;400;500;700;900&family=Space+Grotesk:wght@700;800&display=swap" rel="stylesheet">
+<style>
+/* ═══════════════════════════ TOKENS ═══════════════════════════ */
+:root {
+  /* ── 메인 팔레트: 딥 슬레이트 + 앰버·코랄 강조 ── */
+  --bg:       #0c0e14;
+  --surface:  #141720;
+  --surface2: #1c2030;
+  --border:   rgba(255,255,255,.08);
+  --border-h: rgba(255,255,255,.16);
+
+  /* 강조색 — 중학생에게 눈에 잘 들어오도록 고채도 */
+  --amber:   #ffb547;   /* 핵심 포인트 */
+  --coral:   #ff6b6b;   /* 위험·단점 */
+  --teal:    #4ecdc4;   /* 긍정·장점 */
+  --sky:     #74c0fc;   /* 정보·데이터 */
+  --lavender:#c084fc;   /* 대책·미래 */
+  --lime:    #a3e635;   /* 생존·행동 */
+
+  --text:    #f0f4ff;
+  --muted:   #8892aa;
+  --dim:     #555f75;
+
+  --r:14px;
+  --r-sm:9px;
+}
+
+/* ═══════════════════════════ RESET ═══════════════════════════ */
+*{margin:0;padding:0;box-sizing:border-box;}
+html,body{height:100%;background:var(--bg);color:var(--text);font-family:'Noto Sans KR',sans-serif;}
+
+/* ═══════════════════════════ STAGE ═══════════════════════════ */
+#stage{
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:16px 16px 80px;
+}
+
+/* ═══════════════════════════ SLIDE BASE ═══════════════════════ */
+.slide{
+  display:none;flex-direction:column;
+  width:min(1260px,96vw);
+  min-height:min(710px,calc(96vw * 9/16));
+  padding:44px 54px;
+  background:var(--bg);
+  border:1px solid var(--border);
+  border-radius:22px;
+  position:relative;overflow:hidden;
+  animation:fadeUp .4s cubic-bezier(.16,1,.3,1);
+}
+.slide.active{display:flex;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(20px)}to{opacity:1;transform:translateY(0)}}
+
+/* Grid dots bg */
+.slide::before{
+  content:'';position:absolute;inset:0;pointer-events:none;
+  background-image:radial-gradient(circle,rgba(255,255,255,.035) 1px,transparent 1px);
+  background-size:36px 36px;
+}
+
+/* ═══════════════════════════ CHROME ═══════════════════════════ */
+.ch-top{
+  position:absolute;top:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:14px 24px;
+  border-bottom:1px solid var(--border);
+  font-size:11px;letter-spacing:.12em;color:var(--muted);
+  text-transform:uppercase;
+}
+.ch-top .section-tag{display:flex;align-items:center;gap:8px;}
+.ch-top .section-tag span{width:6px;height:6px;border-radius:50%;background:var(--amber);}
+.ch-num{font-size:11px;font-weight:700;color:var(--dim);}
+
+.ch-bot{
+  position:absolute;bottom:0;left:0;right:0;
+  display:flex;align-items:center;justify-content:space-between;
+  padding:9px 24px;
+  border-top:1px solid var(--border);
+  background:rgba(12,14,20,.85);
+  backdrop-filter:blur(8px);
+  font-size:10px;color:var(--dim);
+  letter-spacing:.06em;
+}
+
+/* ═══════════════════════════ SLIDE HEADING ═══════════════════ */
+.sh{
+  margin-top:20px;
+  margin-bottom:6px;
+  font-size:clamp(22px,3vw,34px);
+  font-weight:900;line-height:1.2;
+}
+.sh .hi{
+  background:linear-gradient(90deg,var(--amber),var(--coral));
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.sd{font-size:13px;color:var(--muted);margin-bottom:22px;line-height:1.5;}
+
+/* ═══════════════════════════ SOURCE CHIP ═══════════════════════ */
+.src{
+  display:inline-flex;align-items:center;gap:5px;
+  font-size:9.5px;letter-spacing:.04em;
+  background:rgba(255,255,255,.05);
+  border:1px solid var(--border);
+  border-radius:30px;padding:3px 9px;
+  color:var(--muted);white-space:nowrap;
+}
+.src::before{content:'📎';font-size:9px;}
+.src-row{display:flex;flex-wrap:wrap;gap:6px;margin-top:auto;padding-top:10px;}
+
+/* ═══════════════════════════ CARDS ═══════════════════════════ */
+.card{
+  background:var(--surface);
+  border:1px solid var(--border);
+  border-radius:var(--r);
+  padding:18px 20px;
+}
+.card:hover{border-color:var(--border-h);}
+
+/* ═══════════════════════════ STAT BADGE ═══════════════════════ */
+.stat-box{
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  text-align:center;padding:16px 12px;
+  background:var(--surface);border:1px solid var(--border);border-radius:var(--r);
+}
+.stat-num{font-size:clamp(20px,2.5vw,30px);font-weight:900;line-height:1;}
+.stat-lbl{font-size:11px;color:var(--muted);margin-top:5px;line-height:1.4;}
+
+/* ═══════════════════════════ LIST ═══════════════════════════ */
+.bl{list-style:none;display:flex;flex-direction:column;gap:7px;}
+.bl li{display:flex;gap:9px;font-size:12.5px;color:var(--muted);line-height:1.6;}
+.bl li strong{color:var(--text);}
+.bl li::before{content:'›';font-weight:700;flex-shrink:0;}
+
+/* ═══════════════════════════ COLOR ACCENT BARS ═══════════════ */
+.a-amber{border-top:3px solid var(--amber);}
+.a-coral{border-top:3px solid var(--coral);}
+.a-teal {border-top:3px solid var(--teal);}
+.a-sky  {border-top:3px solid var(--sky);}
+.a-lav  {border-top:3px solid var(--lavender);}
+.a-lime {border-top:3px solid var(--lime);}
+
+/* ═══════════════════════════ COLORS ON TEXT ═══════════════════ */
+.c-amb{color:var(--amber);}
+.c-cor{color:var(--coral);}
+.c-teal{color:var(--teal);}
+.c-sky{color:var(--sky);}
+.c-lav{color:var(--lavender);}
+.c-lime{color:var(--lime);}
+
+/* ═══════════════════════════ DIVIDER ═══════════════════════════ */
+hr.d{border:none;border-top:1px solid var(--border);margin:12px 0;}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 1 — TITLE
+═══════════════════════════════════════════════════════════════ */
+.s1{align-items:center;justify-content:center;text-align:center;}
+.s1-glow{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 60% 55% at 50% 60%,rgba(255,181,71,.07),transparent 70%),
+    radial-gradient(ellipse 35% 35% at 20% 20%,rgba(192,132,252,.06),transparent 60%),
+    radial-gradient(ellipse 35% 35% at 80% 80%,rgba(78,205,196,.05),transparent 60%);
+}
+.s1-kicker{
+  font-size:11px;letter-spacing:.22em;text-transform:uppercase;
+  color:var(--amber);border:1px solid rgba(255,181,71,.3);
+  padding:5px 16px;border-radius:30px;margin-bottom:22px;
+  background:rgba(255,181,71,.06);
+}
+.s1-title{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:clamp(36px,5.5vw,60px);
+  font-weight:800;line-height:1.1;
+  margin-bottom:18px;
+  background:linear-gradient(135deg,#fff 0%,var(--amber) 50%,var(--coral) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.s1-sub{font-size:15px;color:var(--muted);max-width:640px;line-height:1.7;margin-bottom:32px;}
+.s1-tags{display:flex;flex-wrap:wrap;gap:9px;justify-content:center;}
+.s1-tag{font-size:11px;padding:5px 13px;border-radius:20px;background:rgba(255,255,255,.04);border:1px solid var(--border);color:var(--muted);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 2 — TOC
+═══════════════════════════════════════════════════════════════ */
+.toc-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;}
+.toc-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;cursor:default;
+}
+.toc-idx{font-size:9.5px;letter-spacing:.15em;text-transform:uppercase;color:var(--dim);margin-bottom:8px;}
+.toc-t{font-size:14px;font-weight:700;line-height:1.35;margin-bottom:4px;}
+.toc-s{font-size:11px;color:var(--muted);line-height:1.45;}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 3 — TIMELINE / SITUATION
+═══════════════════════════════════════════════════════════════ */
+.tl{display:flex;flex-direction:column;gap:10px;}
+.tl-row{
+  display:grid;grid-template-columns:70px 1fr;gap:16px;align-items:start;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:14px 18px;
+}
+.tl-yr{
+  font-family:'Space Grotesk',sans-serif;
+  font-size:17px;font-weight:800;color:var(--amber);
+  line-height:1;padding-top:2px;
+}
+.tl-h{font-size:14px;font-weight:700;margin-bottom:4px;}
+.tl-b{font-size:12px;color:var(--muted);line-height:1.6;}
+.tl-src{margin-top:5px;}
+
+.fact-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 4 — ADVANTAGES
+═══════════════════════════════════════════════════════════════ */
+.adv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+.adv-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:17px;
+}
+.adv-ico{font-size:22px;margin-bottom:8px;}
+.adv-t{font-size:13.5px;font-weight:700;color:var(--teal);margin-bottom:5px;}
+.adv-b{font-size:11.5px;color:var(--muted);line-height:1.65;}
+.adv-src{margin-top:6px;}
+
+.highlight-band{
+  display:flex;align-items:center;gap:14px;
+  margin-top:12px;padding:13px 18px;
+  background:rgba(78,205,196,.07);border:1px solid rgba(78,205,196,.2);
+  border-radius:var(--r-sm);
+}
+.hb-num{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:800;color:var(--teal);}
+.hb-txt{font-size:12.5px;color:var(--muted);line-height:1.5;}
+.hb-txt strong{color:var(--text);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 5 — DISADVANTAGES
+═══════════════════════════════════════════════════════════════ */
+.dis-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
+.dis-card{
+  background:var(--surface);border:1px solid rgba(255,107,107,.15);
+  border-radius:var(--r);padding:17px;display:flex;gap:12px;
+}
+.dis-ico-w{
+  width:38px;height:38px;flex-shrink:0;
+  background:rgba(255,107,107,.1);border-radius:9px;
+  display:flex;align-items:center;justify-content:center;font-size:18px;
+}
+.dis-t{font-size:13.5px;font-weight:700;color:var(--coral);margin-bottom:5px;}
+.dis-b{font-size:11.5px;color:var(--muted);line-height:1.65;}
+.dis-src{margin-top:5px;}
+
+.warn-band{
+  margin-top:10px;padding:13px 18px;
+  background:rgba(255,107,107,.06);border:1px solid rgba(255,107,107,.2);
+  border-radius:var(--r-sm);display:flex;gap:12px;align-items:flex-start;
+}
+.warn-band .wi{font-size:20px;flex-shrink:0;}
+.warn-band .wt{font-size:12.5px;color:var(--muted);line-height:1.6;}
+.warn-band .wt strong{color:var(--coral);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 6 — CHARACTERISTICS
+═══════════════════════════════════════════════════════════════ */
+.chr-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
+.chr-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;
+}
+.chr-lbl{font-size:9.5px;letter-spacing:.16em;text-transform:uppercase;margin-bottom:7px;font-weight:600;}
+.chr-t{font-size:14px;font-weight:700;margin-bottom:6px;}
+.chr-b{font-size:12px;color:var(--muted);line-height:1.7;}
+
+.lesson-box{
+  margin-top:10px;display:flex;gap:14px;
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:14px 18px;align-items:flex-start;
+}
+.lesson-box .li{font-size:24px;flex-shrink:0;}
+.lesson-box .lt{font-size:12.5px;color:var(--muted);line-height:1.65;}
+.lesson-box .lt strong{color:var(--amber);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 7 — SURVIVAL
+═══════════════════════════════════════════════════════════════ */
+.surv-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+.surv-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:17px;position:relative;overflow:hidden;
+}
+.surv-bg-n{
+  position:absolute;top:10px;right:14px;
+  font-family:'Space Grotesk',sans-serif;
+  font-size:44px;font-weight:800;
+  opacity:.06;line-height:1;color:var(--lime);
+}
+.surv-ico{font-size:22px;margin-bottom:8px;}
+.surv-t{font-size:13.5px;font-weight:700;color:var(--lime);margin-bottom:5px;}
+.surv-b{font-size:11.5px;color:var(--muted);line-height:1.65;}
+
+.tip-band{
+  margin-top:11px;padding:12px 17px;
+  background:rgba(163,230,53,.07);border:1px solid rgba(163,230,53,.2);
+  border-radius:var(--r-sm);display:flex;gap:11px;align-items:center;
+}
+.tip-band .tt{font-size:12.5px;color:var(--muted);line-height:1.55;}
+.tip-band .tt strong{color:var(--lime);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 8 — PREVENTION
+═══════════════════════════════════════════════════════════════ */
+.prev-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
+.prev-card{
+  background:var(--surface);border:1px solid rgba(192,132,252,.15);
+  border-radius:var(--r);padding:17px;
+}
+.prev-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.prev-ico-w{
+  width:34px;height:34px;flex-shrink:0;
+  background:rgba(192,132,252,.1);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;font-size:16px;
+}
+.prev-t{font-size:13.5px;font-weight:700;color:var(--lavender);}
+.prev-b{font-size:11.5px;color:var(--muted);line-height:1.65;}
+.prev-bl{list-style:none;margin-top:7px;display:flex;flex-direction:column;gap:5px;}
+.prev-bl li{font-size:11.5px;color:var(--muted);display:flex;gap:7px;line-height:1.5;}
+.prev-bl li::before{content:'▸';color:var(--lavender);flex-shrink:0;}
+.prev-src{margin-top:7px;}
+
+.asimov{
+  margin-top:10px;padding:13px 18px;
+  background:rgba(192,132,252,.06);border:1px solid rgba(192,132,252,.2);
+  border-radius:var(--r-sm);display:flex;gap:12px;align-items:flex-start;
+}
+.asimov .ai{font-size:22px;flex-shrink:0;}
+.asimov .at{font-size:12.5px;color:var(--muted);line-height:1.65;}
+.asimov .at strong{color:var(--lavender);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 9 — SOCIETY CHANGE
+═══════════════════════════════════════════════════════════════ */
+.soc-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:11px;}
+.soc-col{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;
+}
+.soc-h{font-size:12px;font-weight:700;letter-spacing:.06em;margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid var(--border);}
+.soc-item{display:flex;gap:8px;padding:6px 0;border-bottom:1px solid rgba(255,255,255,.03);}
+.soc-item:last-child{border-bottom:none;}
+.soc-ico{font-size:14px;flex-shrink:0;width:20px;}
+.soc-txt{font-size:11.5px;color:var(--muted);line-height:1.55;}
+.soc-txt strong{color:var(--text);}
+
+.scen-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:10px;}
+.scen-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r-sm);padding:12px 15px;
+  display:flex;gap:10px;align-items:flex-start;
+}
+.scen-ico{font-size:18px;flex-shrink:0;}
+.scen-txt{font-size:11.5px;color:var(--muted);line-height:1.55;}
+.scen-txt strong{color:var(--text);}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 10 — PREPARATION
+═══════════════════════════════════════════════════════════════ */
+.prep-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px;}
+.prep-card{
+  background:var(--surface);border:1px solid var(--border);
+  border-radius:var(--r);padding:18px;
+}
+.prep-head{display:flex;align-items:center;gap:9px;margin-bottom:10px;}
+.prep-ico{font-size:20px;}
+.prep-title{font-size:14px;font-weight:700;}
+.prep-bl{list-style:none;display:flex;flex-direction:column;gap:6px;}
+.prep-bl li{display:flex;gap:8px;font-size:12px;color:var(--muted);line-height:1.55;}
+.prep-bl li strong{color:var(--text);}
+.prep-bl li::before{content:'→';flex-shrink:0;}
+
+/* ═════════════════════════════════════════════════════════════
+   SLIDE 11 — CLOSING
+═══════════════════════════════════════════════════════════════ */
+.s11{align-items:center;justify-content:center;text-align:center;}
+.s11-glow{
+  position:absolute;inset:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 65% 60% at 50% 55%,rgba(255,181,71,.08),transparent 70%),
+    radial-gradient(ellipse 30% 30% at 15% 15%,rgba(192,132,252,.06),transparent 60%),
+    radial-gradient(ellipse 30% 30% at 85% 85%,rgba(78,205,196,.05),transparent 60%);
+}
+.s11-q{
+  font-size:clamp(18px,2.5vw,26px);font-weight:700;
+  line-height:1.5;max-width:740px;margin-bottom:22px;
+  background:linear-gradient(130deg,#fff 0%,var(--amber) 55%,var(--coral) 100%);
+  -webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;
+}
+.s11-sub{font-size:14px;color:var(--muted);max-width:560px;line-height:1.8;margin-bottom:28px;}
+.s11-pills{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-bottom:28px;}
+.pill{font-size:12.5px;font-weight:600;padding:8px 18px;border-radius:30px;}
+.pill.a{background:rgba(255,181,71,.1);border:1px solid rgba(255,181,71,.3);color:var(--amber);}
+.pill.t{background:rgba(78,205,196,.1);border:1px solid rgba(78,205,196,.3);color:var(--teal);}
+.pill.c{background:rgba(255,107,107,.1);border:1px solid rgba(255,107,107,.3);color:var(--coral);}
+.pill.l{background:rgba(192,132,252,.1);border:1px solid rgba(192,132,252,.3);color:var(--lavender);}
+.pill.g{background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.3);color:var(--lime);}
+.s11-foot{font-size:11px;color:var(--dim);letter-spacing:.08em;padding-top:16px;border-top:1px solid var(--border);width:100%;}
+
+/* ═══════════════════════════ CONTROLS ═══════════════════════ */
+#ctrl{
+  position:fixed;bottom:20px;left:50%;transform:translateX(-50%);
+  display:flex;align-items:center;gap:10px;z-index:999;
+  background:rgba(12,14,20,.92);backdrop-filter:blur(12px);
+  border:1px solid var(--border);border-radius:50px;padding:8px 18px;
+}
+#ctrl button{
+  background:none;border:1px solid var(--border);
+  color:var(--muted);font-family:'Noto Sans KR',sans-serif;font-size:12px;
+  padding:6px 16px;border-radius:30px;cursor:pointer;transition:.2s;
+}
+#ctrl button:hover{background:var(--amber);color:#000;border-color:var(--amber);}
+#ctr-num{font-size:12px;color:var(--dim);min-width:54px;text-align:center;}
+
+/* progress dots */
+#dots{display:flex;gap:5px;align-items:center;}
+.dot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--border);transition:.25s;cursor:pointer;
+}
+.dot.on{background:var(--amber);width:18px;border-radius:6px;}
+
+/* kbd hint */
+.kbd-hint{position:fixed;bottom:70px;right:20px;font-size:10px;color:var(--dim);letter-spacing:.06em;}
+</style>
+</head>
+<body>
+<div id="stage">
+
+<!-- ══════════════════ S1 · TITLE ══════════════════ -->
+<div class="slide s1 active" data-n="1">
+  <div class="s1-glow"></div>
+  <div class="ch-top">
+    <div class="section-tag"><span></span>미래 사회 탐구 발표</div>
+    <div class="ch-num">01 / 11</div>
+  </div>
+
+  <div class="s1-kicker">🤖 FUTURE SOCIETY REPORT 2026</div>
+  <h1 class="s1-title">로봇이 인간을<br>초월하는 세상</h1>
+  <p class="s1-sub">
+    지능과 신체 능력 모두 인간을 훨씬 뛰어넘는 로봇이<br>
+    지구 인구보다 훨씬 많아진다면 — 우리의 미래는 어떻게 될까?
+  </p>
+  <div class="s1-tags">
+    <span class="s1-tag"># 2030 ~ 2050</span>
+    <span class="s1-tag"># 휴머노이드 로봇</span>
+    <span class="s1-tag"># 초지능 AI</span>
+    <span class="s1-tag"># 일자리 · 경제 변화</span>
+    <span class="s1-tag"># 인류의 대비</span>
+    <span class="s1-tag"># 대상: 중학생</span>
+  </div>
+
+  <div class="ch-bot">
+    <span>발표 구성 : 11 슬라이드 &nbsp;|&nbsp; Goldman Sachs · Morgan Stanley · WEF · IMF 등 주요 기관 데이터 기반</span>
+    <span>← → 키 또는 하단 버튼으로 이동</span>
+  </div>
+</div>
+
+<!-- ══════════════════ S2 · TOC ══════════════════ -->
+<div class="slide" data-n="2">
+  <div class="ch-top"><div class="section-tag"><span></span>목차</div><div class="ch-num">02 / 11</div></div>
+
+  <h2 class="sh">오늘 발표할 <span class="hi">6가지 주제</span></h2>
+  <p class="sd">로봇 초월 시대가 현실이 된다면 — 우리가 반드시 알아야 할 핵심 질문들</p>
+
+  <div class="toc-grid">
+    <div class="toc-card a-amber">
+      <div class="toc-idx">SECTION 01</div>
+      <div class="toc-t">🌍 언제, 어떻게 오는가?</div>
+      <div class="toc-s">타임라인 · 시장 규모 · 전문가 예측</div>
+    </div>
+    <div class="toc-card a-teal">
+      <div class="toc-idx">SECTION 02</div>
+      <div class="toc-t">✅ 장점 — 더 나은 삶</div>
+      <div class="toc-s">의료 · 생산성 · 고령화 · 과학 발전</div>
+    </div>
+    <div class="toc-card a-coral">
+      <div class="toc-idx">SECTION 03</div>
+      <div class="toc-t">⚠️ 단점 — 위기의 그림자</div>
+      <div class="toc-s">일자리 소멸 · 불평등 · 정체성 · 통제 위험</div>
+    </div>
+    <div class="toc-card a-sky">
+      <div class="toc-idx">SECTION 04</div>
+      <div class="toc-t">🔍 이 상황의 특징</div>
+      <div class="toc-s">과거 혁명과 다른 근본적 차이점</div>
+    </div>
+    <div class="toc-card a-lav">
+      <div class="toc-idx">SECTION 05</div>
+      <div class="toc-t">🛡️ 인류의 대책과 준비</div>
+      <div class="toc-s">법 · 경제 안전망 · 교육 · 국제 협력</div>
+    </div>
+    <div class="toc-card a-lime">
+      <div class="toc-idx">SECTION 06</div>
+      <div class="toc-t">🚀 나는 어떻게 살아남나?</div>
+      <div class="toc-s">개인 생존 전략 · 미래 사회 변화</div>
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>모든 통계 · 예측 수치에는 공식 출처를 함께 표기합니다</span></div>
+</div>
+
+<!-- ══════════════════ S3 · TIMELINE ══════════════════ -->
+<div class="slide" data-n="3">
+  <div class="ch-top"><div class="section-tag"><span></span>Section 01 · 도래 시나리오</div><div class="ch-num">03 / 11</div></div>
+
+  <h2 class="sh">언제, <span class="hi">어떻게 올까?</span></h2>
+  <p class="sd">세계 주요 기관들이 예측하는 휴머노이드 로봇 · 초지능 AI 타임라인</p>
+
+  <div class="tl">
+    <div class="tl-row">
+      <div class="tl-yr">2029</div>
+      <div>
+        <div class="tl-h">AI가 튜링 테스트 통과 — 인간과 대화 구분 불가</div>
+        <div class="tl-b">미래학자 레이 커즈와일 예측: AGI(범용 인공지능) 등장, AI가 대부분의 인지 작업에서 인간 수준 도달</div>
+        <div class="src tl-src">출처: Ray Kurzweil, The Singularity Is Nearer (2024)</div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2035</div>
+      <div>
+        <div class="tl-h">휴머노이드 로봇 시장 $38B 규모 — 1,400만 대 보급</div>
+        <div class="tl-b">Goldman Sachs, 2024년 예측을 6배 상향 조정. Morgan Stanley는 2035년까지 13만 대에서 출발해 수백만 대로 확대 예상</div>
+        <div class="src tl-src">출처: Goldman Sachs Research (Feb 2024) · Morgan Stanley (2024)</div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2040</div>
+      <div>
+        <div class="tl-h">수십억 대의 로봇이 일상 속으로 — 공장·의료·가정 전 영역</div>
+        <div class="tl-b">세계경제포럼(WEF): "수십억 대의 휴머노이드가 2040년까지 제조·의료·공공 서비스·소매 등 다양한 분야에서 활동할 것" 예측</div>
+        <div class="src tl-src">출처: WEF, Humanoid Robots offer disruption and promise (2025)</div>
+      </div>
+    </div>
+    <div class="tl-row">
+      <div class="tl-yr">2050</div>
+      <div>
+        <div class="tl-h">휴머노이드 약 10억 대 — 시장 규모 $5조 돌파</div>
+        <div class="tl-b">Morgan Stanley: 2050년 약 10억 대, 시장 $5조 돌파. "자동차 산업의 두 배 규모" 가능성. Elon Musk·Brett Adcock: 10억~100억 대 예측</div>
+        <div class="src tl-src">출처: Morgan Stanley (May 2024) · RoboPub Report (Jun 2025)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fact-row">
+    <div class="stat-box">
+      <div class="stat-num c-amb">$38B</div>
+      <div class="stat-lbl">2035년 휴머노이드<br>시장 규모 (Goldman Sachs)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num c-teal">~10억 대</div>
+      <div class="stat-lbl">2050년 예상 보급 대수<br>(Morgan Stanley)</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num c-coral">39% CAGR</div>
+      <div class="stat-lbl">연평균 성장률<br>(MarketsandMarkets, 2025)</div>
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>Goldman Sachs · Morgan Stanley · WEF · MarketsandMarkets 데이터 기반</span></div>
+</div>
+
+<!-- ══════════════════ S4 · ADVANTAGES ══════════════════ -->
+<div class="slide" data-n="4">
+  <div class="ch-top"><div class="section-tag"><span></span>Section 02 · 장점</div><div class="ch-num">04 / 11</div></div>
+
+  <h2 class="sh">더 나은 삶 — <span class="hi" style="background:linear-gradient(90deg,var(--teal),#74c0fc);-webkit-background-clip:text;background-clip:text;">6가지 혜택</span></h2>
+  <p class="sd">로봇이 인간을 초월할 때 우리 일상에 찾아오는 긍정적 변화들</p>
+
+  <div class="adv-grid">
+    <div class="adv-card a-teal">
+      <div class="adv-ico">🏥</div>
+      <div class="adv-t">의료 혁명</div>
+      <div class="adv-b">AI 로봇이 수술·진단·신약 개발을 담당. 의료 접근성 대폭 향상, 불치병 치료 가능성 급상승</div>
+      <div class="src adv-src">WEF, 2025 · IDTechEx, 2025</div>
+    </div>
+    <div class="adv-card a-teal">
+      <div class="adv-ico">⚡</div>
+      <div class="adv-t">생산성 · 물가 하락</div>
+      <div class="adv-b">24시간 쉬지 않는 로봇이 생산 → 생활비·물가 대폭 하락. 에너지 비용 절감으로 전반적 생활 수준 향상</div>
+      <div class="src adv-src">Morgan Stanley (2024) · Goldman Sachs (2024)</div>
+    </div>
+    <div class="adv-card a-teal">
+      <div class="adv-ico">🛡️</div>
+      <div class="adv-t">위험 업무 대체</div>
+      <div class="adv-b">광산·화학공장·전쟁터 등 목숨이 위험한 업무를 로봇이 수행 → 산업재해 사망 대폭 감소</div>
+      <div class="src adv-src">WEF Future of Jobs (2025)</div>
+    </div>
+    <div class="adv-card a-teal">
+      <div class="adv-ico">👴</div>
+      <div class="adv-t">고령화 위기 해결</div>
+      <div class="adv-b">노인 돌봄·간병을 로봇이 담당. 2050년 세계 인구 22%가 60세 이상 → 로봇 돌봄이 핵심 해결책</div>
+      <div class="src adv-src">Research Nester (2025) · UN 인구 전망 (2020)</div>
+    </div>
+    <div class="adv-card a-teal">
+      <div class="adv-ico">🧬</div>
+      <div class="adv-t">과학 발전 가속</div>
+      <div class="adv-b">수천 년 걸릴 연구를 AI가 단기간에 완성. 기후변화·에너지·우주탐사 문제 빠르게 해결 가능</div>
+      <div class="src adv-src">Nature · Nick Bostrom 예측</div>
+    </div>
+    <div class="adv-card a-teal">
+      <div class="adv-ico">🎨</div>
+      <div class="adv-t">노동 해방 · 여가 확대</div>
+      <div class="adv-b">어쩔 수 없이 하던 생계 노동에서 해방 → 창작·예술·취미 등 진정한 인간적 활동에 집중 가능</div>
+      <div class="src adv-src">Elon Musk, NYT interview (2024)</div>
+    </div>
+  </div>
+
+  <div class="highlight-band">
+    <div class="hb-num">+7,800만</div>
+    <div class="hb-txt">
+      WEF 미래 직업 보고서 2025: AI · 로봇화로 2030년까지 <strong>1억7,000만 개 신규 일자리 창출, 9,200만 개 소멸</strong> →
+      순증가 <strong>7,800만 개</strong> 예상. AI · 빅데이터 전문가, 그린 에너지, 돌봄 직종 급성장.
+      <span class="src" style="margin-left:6px">출처: WEF Future of Jobs Report 2025 (Jan 2025)</span>
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>Goldman Sachs · Morgan Stanley · WEF · UN · IDTechEx 데이터 기반</span></div>
+</div>
+
+<!-- ══════════════════ S5 · DISADVANTAGES ══════════════════ -->
+<div class="slide" data-n="5">
+  <div class="ch-top"><div class="section-tag"><span></span>Section 03 · 단점</div><div class="ch-num">05 / 11</div></div>
+
+  <h2 class="sh">위기의 그림자 — <span class="hi" style="background:linear-gradient(90deg,var(--coral),#ffb547);-webkit-background-clip:text;background-clip:text;">4가지 위협</span></h2>
+  <p class="sd">초월 로봇 시대가 가져올 어두운 면 — 우리가 반드시 알고 대비해야 할 위험들</p>
+
+  <div class="dis-grid">
+    <div class="dis-card">
+      <div class="dis-ico-w">💼</div>
+      <div>
+        <div class="dis-t">대규모 일자리 소멸</div>
+        <div class="dis-b">2030년까지 9,200만 개 직종 소멸 예상. 단순 반복뿐 아니라 법률·의료·교육·회계까지 확대. 39%의 현재 핵심 기술이 2030년이면 쓸모없어짐</div>
+        <div class="src dis-src">WEF Future of Jobs 2025 · IMF (Georgieva, 2025)</div>
+      </div>
+    </div>
+    <div class="dis-card">
+      <div class="dis-ico-w">⚖️</div>
+      <div>
+        <div class="dis-t">극심한 빈부 · 권력 격차</div>
+        <div class="dis-b">AI·로봇 소유 극소수가 부를 독점. 개발도상국(인도 69%·중국 77%·에티오피아 85%)의 자동화 일자리 소멸 위험이 선진국보다 훨씬 높음</div>
+        <div class="src dis-src">World Bank (2016) · PMC / Front. Artif. Intell. (2025)</div>
+      </div>
+    </div>
+    <div class="dis-card">
+      <div class="dis-ico-w">🧠</div>
+      <div>
+        <div class="dis-t">인간 정체성 · 존재감 위기</div>
+        <div class="dis-b">"AI가 모든 걸 더 잘한다면 인간의 삶은 의미가 있는가?" — 머스크(2024). 일이 단순 생계를 넘어 자아실현의 수단이었던 인간에게 실직은 심리적 붕괴로 이어질 수 있음</div>
+        <div class="src dis-src">Musk, NYT (2024) · PMC Front. Artif. Intell. (2025)</div>
+      </div>
+    </div>
+    <div class="dis-card">
+      <div class="dis-ico-w">🔐</div>
+      <div>
+        <div class="dis-t">통제 불능 · 보안 · 윤리 위험</div>
+        <div class="dis-b">AI 오류·사고 시 책임 소재 불분명. 딥페이크·허위정보 자동 대량 생산, 자율 무기 시스템, 감시 체계 남용 위험. 2,780명의 AI 연구자: "2100년까지 모든 노동 자동화 가능"</div>
+        <div class="src dis-src">First Movers AI (Nov 2024) · AI 연구자 설문 (Jan 2024)</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="warn-band">
+    <div class="wi">📉</div>
+    <div class="wt">
+      <strong>경제 구조 붕괴 위험:</strong> 현재 경제는 "사람이 노동 → 임금 획득 → 소비"로 유지됨.
+      로봇이 노동을 대체하면 <strong>소득 상실 → 소비 위축 → 시장 전체 위기</strong> 연쇄 반응 우려.
+      Frey & Osborne(2017): 향후 20년 내 미국 직종의 <strong>47%</strong>가 자동화 위험에 노출.
+      <span class="src" style="margin-left:6px">출처: Oxford Martin School (Frey & Osborne, 2017) · WEF (2025)</span>
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>WEF · IMF · World Bank · Oxford Martin School · PMC Frontiers 데이터 기반</span></div>
+</div>
+
+<!-- ══════════════════ S6 · CHARACTERISTICS ══════════════════ -->
+<div class="slide" data-n="6">
+  <div class="ch-top"><div class="section-tag"><span></span>Section 04 · 특징</div><div class="ch-num">06 / 11</div></div>
+
+  <h2 class="sh">산업혁명과 <span class="hi">근본적으로 다른</span> 이유</h2>
+  <p class="sd">이번엔 손만 잃는 게 아니다 — 머리와 몸, 둘 다 대체된다</p>
+
+  <div class="chr-grid">
+    <div class="chr-card a-sky">
+      <div class="chr-lbl c-sky">특징 01 · 속도</div>
+      <div class="chr-t">⚡ 인간 적응 속도를 압도</div>
+      <div class="chr-b">산업혁명은 수십 년에 걸쳐 천천히 진행됐지만, AI·로봇 혁명은 수년 단위로 급변. 2025~2030 사이 39%의 현재 핵심 기술이 쓸모없어질 것이라고 WEF가 예측. 재교육이 따라가지 못할 위험.</div>
+    </div>
+    <div class="chr-card a-amber">
+      <div class="chr-lbl c-amb">특징 02 · 범위</div>
+      <div class="chr-t">🌐 육체 + 지적 노동 동시 대체</div>
+      <div class="chr-b">과거 자동화는 주로 단순 반복 육체노동만 대체. 이제는 변호사·의사·회계사 등 고학력 지적 노동도, 휴머노이드가 물리적 노동도 함께 대체 → 도망갈 곳이 없다.</div>
+    </div>
+    <div class="chr-card a-coral">
+      <div class="chr-lbl c-cor">특징 03 · 주체</div>
+      <div class="chr-t">🤖 스스로 배우고 진화</div>
+      <div class="chr-b">과거 기계는 정해진 대로만 동작. 초지능 로봇·AI는 스스로 학습하고 더 나은 방법을 찾아낸다. 인간이 설계하지 않아도 자율적으로 발전하는 존재가 된다.</div>
+    </div>
+    <div class="chr-card a-lav">
+      <div class="chr-lbl c-lav">특징 04 · 불평등</div>
+      <div class="chr-t">🏆 기술 격차 = 생존 격차</div>
+      <div class="chr-b">AI·로봇을 소유하거나 활용하는 사람과 못하는 사람 간의 격차는 단순 소득 차이를 넘어 정치·사회적 권리 차이로 이어짐. 기술이 민주주의를 위협할 수 있다.</div>
+    </div>
+  </div>
+
+  <div class="lesson-box">
+    <div class="li">🐴</div>
+    <div class="lt">
+      <strong>역사적 교훈 — "뉴욕 말똥 대위기"(1890s):</strong>
+      19세기 말 뉴욕엔 말 17만 마리가 있었고, 하루 배설물만 1,000톤 이상. "50년 내 도시가 말똥에 묻힐 것"이라는 예측이 나왔다. 해결책은 삽이 아닌 '자동차'였다.
+      하지만 마차 산업 종사자 수십만 명은 역사에서 지워졌다.
+      <strong>기술의 승리만 기록되고, 적응 못 한 사람들의 고통은 기록되지 않는다.</strong>
+    </div>
+  </div>
+
+  <div class="src-row">
+    <div class="src">WEF Future of Jobs Report 2025</div>
+    <div class="src">Oxford Martin School · Frey & Osborne (2017)</div>
+    <div class="src">Nick Bostrom, Superintelligence (2014)</div>
+  </div>
+  <div class="ch-bot"><span>WEF · Oxford · 역사적 사례 기반 분석</span></div>
+</div>
+
+<!-- ══════════════════ S7 · SURVIVAL ══════════════════ -->
+<div class="slide" data-n="7">
+  <div class="ch-top"><div class="section-tag"><span></span>Section 06 · 생존 전략</div><div class="ch-num">07 / 11</div></div>
+
+  <h2 class="sh">무한 경쟁 시대, <span class="hi" style="background:linear-gradient(90deg,var(--lime),#4ecdc4);-webkit-background-clip:text;background-clip:text;">살아남는 6가지 방법</span></h2>
+  <p class="sd">WEF가 꼽은 2030년 핵심 역량 + 전문가들이 조언하는 미래 생존 전략</p>
+
+  <div class="surv-grid">
+    <div class="surv-card a-lime">
+      <div class="surv-bg-n">01</div>
+      <div class="surv-ico">🎨</div>
+      <div class="surv-t">창의성 · 비판적 사고</div>
+      <div class="surv-b">AI는 기존 데이터를 조합하지만, 아무도 물어보지 않은 질문을 던지는 건 인간의 영역. WEF 선정 2030 핵심 역량 1위: 분석적 사고력</div>
+    </div>
+    <div class="surv-card a-lime">
+      <div class="surv-bg-n">02</div>
+      <div class="surv-ico">💬</div>
+      <div class="surv-t">공감 · 감성 지능(EQ)</div>
+      <div class="surv-b">심리상담사·사회복지사·교사 등 인간 감정을 이해·돌보는 직업은 로봇이 대체하기 가장 어렵다. WEF: 협업·리더십·사회적 영향력 중요성 증가</div>
+    </div>
+    <div class="surv-card a-lime">
+      <div class="surv-bg-n">03</div>
+      <div class="surv-ico">🤝</div>
+      <div class="surv-t">AI 협업 능력</div>
+      <div class="surv-b">AI를 두려워하거나 무시하는 게 아니라 도구로 잘 활용하는 능력이 핵심. 2025~2030 가장 빠르게 성장하는 스킬: AI · 빅데이터 활용 능력</div>
+    </div>
+    <div class="surv-card a-lime">
+      <div class="surv-bg-n">04</div>
+      <div class="surv-ico">♾️</div>
+      <div class="surv-t">평생 학습 자세</div>
+      <div class="surv-b">WEF: 85%의 고용주가 2030년까지 직원 업스킬링을 최우선 과제로 꼽음. 기술 변화 속도상 4~5년마다 핵심 역량 재정비 필수</div>
+    </div>
+    <div class="surv-card a-lime">
+      <div class="surv-bg-n">05</div>
+      <div class="surv-ico">🔗</div>
+      <div class="surv-t">T자형 융합 인재</div>
+      <div class="surv-b">한 분야 깊은 전문성 + 여러 분야 넓은 이해. 블루·화이트칼라 경계 붕괴 → 현장 기술자가 데이터를 분석하고, 사무직이 로봇을 운영하는 시대</div>
+    </div>
+    <div class="surv-card a-lime">
+      <div class="surv-bg-n">06</div>
+      <div class="surv-ico">❓</div>
+      <div class="surv-t">질문하는 능력</div>
+      <div class="surv-b">AI는 정답을 주지만, 올바른 질문을 던지는 건 인간의 몫. "왜 그 일을 하는가"를 스스로 답할 수 있는 사람이 AI 시대를 이끈다</div>
+    </div>
+  </div>
+
+  <div class="tip-band">
+    <span style="font-size:20px">💡</span>
+    <div class="tt">
+      <strong>WEF 핵심 메시지:</strong> 2030년 가장 빠르게 성장하는 스킬 TOP3 — ① AI·빅데이터 분석, ② 네트워크·사이버보안, ③ 창의적 사고·회복 탄력성.
+      AI는 경쟁자가 아닌 <strong>동료가 될 수 있다 — 적응력과 인간 고유 능력이 미래 경쟁력의 전부.</strong>
+      <span class="src" style="margin-left:8px">출처: WEF Future of Jobs Report 2025</span>
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>WEF Future of Jobs Report 2025 · 전문가 분석 기반</span></div>
+</div>
+
+<!-- ══════════════════ S8 · PREVENTION ══════════════════ -->
+<div class="slide" data-n="8">
+  <div class="ch-top"><div class="section-tag"><span></span>Section 05 · 인류의 대책</div><div class="ch-num">08 / 11</div></div>
+
+  <h2 class="sh">부정적 영향 <span class="hi" style="background:linear-gradient(90deg,var(--lavender),#74c0fc);-webkit-background-clip:text;background-clip:text;">예방 4대 대책</span></h2>
+  <p class="sd">세계 주요 기관과 연구자들이 제안하는 로봇 초월 시대의 안전장치</p>
+
+  <div class="prev-grid">
+    <div class="prev-card">
+      <div class="prev-head"><div class="prev-ico-w">⚖️</div><div class="prev-t">법률 · 규제 체계</div></div>
+      <div class="prev-b">EU 'AI법(AI Act)' 2024년 발효 — 위험도별 단계적 규제. 한국 AI기본법 2025년 통과. 고위험·금지 AI 분류 관리 시작</div>
+      <ul class="prev-bl">
+        <li>AI 사고 시 책임 소재 명확화</li>
+        <li>자율 무기·감시 AI 국제 규범 수립</li>
+        <li>개인정보·프라이버시 보호 강화</li>
+      </ul>
+      <div class="src prev-src">출처: EU AI Act (2024) · 한국 AI기본법 (2025)</div>
+    </div>
+    <div class="prev-card">
+      <div class="prev-head"><div class="prev-ico-w">🌐</div><div class="prev-t">글로벌 거버넌스</div></div>
+      <div class="prev-b">한 나라만의 규제로는 부족. 미·중·EU AI 패권 경쟁 중이지만 AI 위협은 전 인류적 문제. UNESCO·UN 차원 국제 협약 필요</div>
+      <ul class="prev-bl">
+        <li>AI 안전 국제 협약 체결</li>
+        <li>AI 혜택의 공정한 글로벌 분배</li>
+        <li>개발도상국 기술 격차 지원</li>
+      </ul>
+      <div class="src prev-src">출처: UNESCO AI Ethics (2021) · UN AI Governance (2024)</div>
+    </div>
+    <div class="prev-card">
+      <div class="prev-head"><div class="prev-ico-w">💰</div><div class="prev-t">경제 안전망 재설계</div></div>
+      <div class="prev-b">기본소득(UBI) 도입 논의 활발. 2015년 이후 유럽·북미·아시아에서 38개 이상의 UBI 파일럿 실험. 결과: 빈곤 감소·건강 향상 긍정적 효과 확인</div>
+      <ul class="prev-bl">
+        <li>빌 게이츠(2017) '로봇세' 제안</li>
+        <li>생산성 이익의 사회 재분배</li>
+        <li>직업 전환 지원 프로그램 확충</li>
+      </ul>
+      <div class="src prev-src">출처: Stanford Basic Income Lab · LSE Business Review (Apr 2025)</div>
+    </div>
+    <div class="prev-card">
+      <div class="prev-head"><div class="prev-ico-w">📚</div><div class="prev-t">교육 시스템 전면 개혁</div></div>
+      <div class="prev-b">암기·반복 위주 → 창의·문제해결·협업 중심으로 전환. WEF '리스킬링 혁명': 2030년까지 10억 명에게 더 나은 교육·기술·기회 제공 목표</div>
+      <ul class="prev-bl">
+        <li>AI 리터러시를 정규 교육과정 편입</li>
+        <li>63%의 고용주: 스킬 부족이 최대 장벽</li>
+        <li>평생학습 인프라 구축 의무화</li>
+      </ul>
+      <div class="src prev-src">출처: WEF Future of Jobs 2025 · Reskilling Revolution 목표</div>
+    </div>
+  </div>
+
+  <div class="asimov">
+    <div class="ai">🤖</div>
+    <div class="at">
+      아이작 아시모프의 <strong>로봇 3원칙</strong>(1942)은 SF이지만 오늘날 실제 AI 윤리의 기초가 됨.
+      핵심: <em>"로봇은 인간에게 해를 끼쳐서는 안 된다."</em>
+      → 로봇 윤리는 로봇이 아닌, <strong>로봇을 만들고 사용하는 인간이 지켜야 할 원칙</strong>으로 재정립 중.
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>EU AI Act · 한국 AI기본법 · Stanford Basic Income Lab · LSE · WEF 데이터 기반</span></div>
+</div>
+
+<!-- ══════════════════ S9 · SOCIETY CHANGE ══════════════════ -->
+<div class="slide" data-n="9">
+  <div class="ch-top"><div class="section-tag"><span></span>미래 사회는 어떻게 변하나</div><div class="ch-num">09 / 11</div></div>
+
+  <h2 class="sh">우리 사회의 <span class="hi">3가지 대변화</span></h2>
+  <p class="sd">경제 · 일상 · 인간관계 — 로봇 초월 시대가 바꾸는 세상의 모습</p>
+
+  <div class="soc-cols">
+    <div class="soc-col a-sky">
+      <div class="soc-h c-sky">💼 경제 · 직업의 변화</div>
+      <div class="soc-item"><div class="soc-ico">📊</div><div class="soc-txt"><strong>직업 개념 변화</strong> — 생계 수단이 아닌 성취·만족을 위한 활동으로</div></div>
+      <div class="soc-item"><div class="soc-ico">💡</div><div class="soc-txt">신직업 등장: <strong>AI 윤리 전문가, 로봇 정비사, 프롬프트 엔지니어</strong></div></div>
+      <div class="soc-item"><div class="soc-ico">🏠</div><div class="soc-txt">가정이 <strong>자율 수익 공간</strong>으로 — 개인 로봇이 24시간 사업 운영</div></div>
+      <div class="soc-item"><div class="soc-ico">⚠️</div><div class="soc-txt">소득 격차 심화 → <strong>기본소득 · 복지 재설계</strong> 불가피</div></div>
+      <div class="src" style="margin-top:10px">WEF FoJ 2025 · Goldman Sachs 2024</div>
+    </div>
+    <div class="soc-col a-teal">
+      <div class="soc-h c-teal">🏙️ 일상 · 인프라의 변화</div>
+      <div class="soc-item"><div class="soc-ico">🚗</div><div class="soc-txt"><strong>완전 자율주행</strong> 일상화 → 교통사고 급감, 운전직 소멸</div></div>
+      <div class="soc-item"><div class="soc-ico">🏥</div><div class="soc-txt">로봇 의사·간호사 → <strong>의료비 하락, 접근성 혁명</strong></div></div>
+      <div class="soc-item"><div class="soc-ico">🎓</div><div class="soc-txt">AI 개인 튜터 → <strong>1:1 맞춤 교육</strong> 보편화</div></div>
+      <div class="soc-item"><div class="soc-ico">🌿</div><div class="soc-txt">AI 최적화 → <strong>에너지 효율 향상 · 탄소 배출 감소</strong></div></div>
+      <div class="src" style="margin-top:10px">IDTechEx 2025 · WEF 2025</div>
+    </div>
+    <div class="soc-col a-amber">
+      <div class="soc-h c-amb">🧑‍🤝‍🧑 인간관계 · 가치의 변화</div>
+      <div class="soc-item"><div class="soc-ico">❤️</div><div class="soc-txt">"일할 수 있음"이 <strong>새로운 특권·지위</strong>가 되는 역설의 시대</div></div>
+      <div class="soc-item"><div class="soc-ico">🎮</div><div class="soc-txt">호모 루덴스 귀환 — <strong>놀이·창작이 삶의 중심</strong></div></div>
+      <div class="soc-item"><div class="soc-ico">🤖</div><div class="soc-txt">로봇 동반자 등장 → <strong>인간 관계의 정의 재정립</strong></div></div>
+      <div class="soc-item"><div class="soc-ico">🧬</div><div class="soc-txt">뇌-컴퓨터 인터페이스(BCI) → <strong>인간과 기계의 경계 희미해짐</strong></div></div>
+      <div class="src" style="margin-top:10px">Musk 2024 · Kurzweil 2024</div>
+    </div>
+  </div>
+
+  <div class="scen-row">
+    <div class="scen-card">
+      <div class="scen-ico">🌑</div>
+      <div class="scen-txt"><strong>어두운 시나리오:</strong> AI·로봇 소유 극소수 독점 → 나머지 인류 경제적 소외. 민주주의 약화.</div>
+    </div>
+    <div class="scen-card">
+      <div class="scen-ico">☀️</div>
+      <div class="scen-txt"><strong>밝은 시나리오:</strong> AI 혜택 공정 분배, 의료·교육·환경 혁신, 기본소득으로 모두가 자아실현.</div>
+    </div>
+    <div class="scen-card">
+      <div class="scen-ico">🎯</div>
+      <div class="scen-txt"><strong>핵심은 선택:</strong> <strong>오늘 우리가 어떤 정책·교육·윤리를 선택하느냐</strong>가 미래를 결정한다.</div>
+    </div>
+  </div>
+
+  <div class="ch-bot"><span>WEF · Goldman Sachs · IDTechEx · Kurzweil · Musk 데이터 및 예측 기반</span></div>
+</div>
+
+<!-- ══════════════════ S10 · PREPARATION ══════════════════ -->
+<div class="slide" data-n="10">
+  <div class="ch-top"><div class="section-tag"><span></span>지금 당장 준비할 것들</div><div class="ch-num">10 / 11</div></div>
+
+  <h2 class="sh">각자의 자리에서 <span class="hi">시작해야 할 준비</span></h2>
+  <p class="sd">개인(학생) · 사회 · 국제 · 기업 — 각 주체가 지금 해야 할 행동 목록</p>
+
+  <div class="prep-grid">
+    <div class="prep-card a-lime">
+      <div class="prep-head">
+        <div class="prep-ico">🎒</div>
+        <div class="prep-title c-lime">학생인 나 — 지금부터</div>
+      </div>
+      <ul class="prep-bl">
+        <li>AI 도구 직접 써보고 익히기 (ChatGPT, Gemini 등)</li>
+        <li>단순 암기보다 <strong>"왜?"라고 묻는 습관</strong> 기르기</li>
+        <li>코딩·데이터 기초 소양 쌓기</li>
+        <li>독서·예술·봉사로 <strong>감성 지능(EQ)</strong> 키우기</li>
+        <li>T자형 인재 목표: 한 분야 깊게 + 여러 분야 넓게</li>
+      </ul>
+    </div>
+    <div class="prep-card a-sky">
+      <div class="prep-head">
+        <div class="prep-ico">🏛️</div>
+        <div class="prep-title c-sky">사회 · 정부가 할 일</div>
+      </div>
+      <ul class="prep-bl">
+        <li>AI·로봇 법률·규제 체계 신속 정비</li>
+        <li>직업 전환 지원 프로그램 대폭 확충</li>
+        <li>기본소득·사회 안전망 논의 본격화</li>
+        <li><strong>AI 윤리 교육</strong>을 초·중·고 정규과목으로</li>
+        <li>디지털 격차(노인·저소득층) 해소 지원</li>
+      </ul>
+    </div>
+    <div class="prep-card a-amber">
+      <div class="prep-head">
+        <div class="prep-ico">🌏</div>
+        <div class="prep-title c-amb">국제 사회가 할 일</div>
+      </div>
+      <ul class="prep-bl">
+        <li>AI 안전 <strong>국제 협약·조약</strong> 체결</li>
+        <li>자율 무기 시스템 국제 규제</li>
+        <li>기술 혜택의 공정한 전 세계 분배</li>
+        <li>개발도상국 AI 역량 지원 확대</li>
+        <li>AI 거버넌스 위한 <strong>UN 전담 기구</strong> 설립</li>
+      </ul>
+    </div>
+    <div class="prep-card a-lav">
+      <div class="prep-head">
+        <div class="prep-ico">🔬</div>
+        <div class="prep-title c-lav">기업 · 연구자가 할 일</div>
+      </div>
+      <ul class="prep-bl">
+        <li>AI 안전(AI Safety) 연구에 적극 투자</li>
+        <li>설계 단계부터 <strong>인간 존엄 반영</strong></li>
+        <li>직원 재교육(리스킬링) 의무화</li>
+        <li>AI 의사결정 <strong>투명성(설명가능 AI)</strong> 확보</li>
+        <li>로봇세 도입으로 사회 재분배 기여</li>
+      </ul>
+    </div>
+  </div>
+
+  <div class="src-row">
+    <div class="src">WEF Future of Jobs 2025</div>
+    <div class="src">EU AI Act (2024)</div>
+    <div class="src">Stanford Basic Income Lab</div>
+    <div class="src">LSE Business Review (Apr 2025)</div>
+    <div class="src">Bill Gates, Robot Tax Proposal (2017)</div>
+  </div>
+
+  <div class="ch-bot"><span>WEF · EU · Stanford · LSE 연구 기반 — 구체적 정책 제안 종합</span></div>
+</div>
+
+<!-- ══════════════════ S11 · CLOSING ══════════════════ -->
+<div class="slide s11" data-n="11">
+  <div class="s11-glow"></div>
+  <div class="ch-top"><div class="section-tag"><span></span>결론 · 마무리</div><div class="ch-num">11 / 11</div></div>
+
+  <h2 class="s11-q">
+    "정답은 AI에게 맡기더라도,<br>
+    질문을 던지는 인간의 고유성만은<br>
+    포기할 수 없다."
+  </h2>
+
+  <p class="s11-sub">
+    로봇이 인간을 초월하는 시대, 우리가 잃는 것은 단순한 일자리가 아닙니다.<br>
+    하지만 우리가 지켜낼 수 있는 것도 있습니다 — 바로 <strong style="color:var(--text)">인간다움</strong>입니다.<br>
+    <strong style="color:var(--amber)">오늘의 선택이 2040~2050년의 세상을 결정합니다.</strong>
+  </p>
+
+  <div class="s11-pills">
+    <div class="pill a">🤖 AI·로봇과 공존</div>
+    <div class="pill t">🌱 창의성 · EQ 계발</div>
+    <div class="pill g">♾️ 평생 학습</div>
+    <div class="pill l">⚖️ 윤리 · 법률 정비</div>
+    <div class="pill c">🌍 글로벌 협력</div>
+  </div>
+
+  <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:20px;">
+    <div class="src">Goldman Sachs Research (2024)</div>
+    <div class="src">Morgan Stanley (2024)</div>
+    <div class="src">WEF Future of Jobs 2025</div>
+    <div class="src">IMF (Georgieva, 2025)</div>
+    <div class="src">EU AI Act (2024)</div>
+    <div class="src">Oxford Martin School (2017)</div>
+    <div class="src">Stanford Basic Income Lab</div>
+    <div class="src">Ray Kurzweil (2024)</div>
+  </div>
+
+  <div class="s11-foot">🤖 로봇이 인간을 초월하는 세상 — 인류의 미래 탐구 발표 &nbsp;|&nbsp; 2026 &nbsp;|&nbsp; 데이터 출처 · 참고문헌 일체 슬라이드별 명기</div>
+
+  <div class="ch-bot"><span>발표 끝 · 질문 환영합니다</span></div>
+</div>
+
+</div><!-- /stage -->
+
+<!-- ═══════════════ CONTROLS ═══════════════ -->
+<div id="ctrl">
+  <button onclick="go(-1)">← 이전</button>
+  <div id="dots"></div>
+  <div id="ctr-num">1 / 11</div>
+  <button onclick="go(1)">다음 →</button>
+</div>
+<div class="kbd-hint">← → 키보드로도 이동</div>
+
+<script>
+const slides = document.querySelectorAll('.slide');
+const total  = slides.length;
+const dotsEl = document.getElementById('dots');
+const numEl  = document.getElementById('ctr-num');
+let cur = 0;
+
+// build dots
+slides.forEach((_,i)=>{
+  const d=document.createElement('div');
+  d.className='dot'+(i===0?' on':'');
+  d.onclick=()=>goTo(i);
+  dotsEl.appendChild(d);
+});
+
+function goTo(n){
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('on');
+  cur=Math.max(0,Math.min(total-1,n));
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('on');
+  numEl.textContent=`${cur+1} / ${total}`;
+}
+function go(d){goTo(cur+d);}
+
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight'||e.key==='ArrowDown') go(1);
+  if(e.key==='ArrowLeft' ||e.key==='ArrowUp')   go(-1);
+});
+</script>
+</body>
+</html>
